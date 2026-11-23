@@ -100,8 +100,9 @@ into sections:
 - **TODAY** — tasks due today
 - **UPCOMING** — tasks due within the next `agenda_days_ahead` days
 
-Only tasks with due dates appear. Tasks beyond the upcoming window are omitted.
-Within each section, active tasks sort before cancelled, then done.
+Only active tasks with due dates appear (done and cancelled tasks never show
+in the agenda). Tasks beyond the upcoming window are omitted. Within each
+section, tasks sort by due date.
 
 ### Agenda keybindings
 

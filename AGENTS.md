@@ -41,11 +41,11 @@ Recurrence patterns: `daily`, `weekly`, `monthly`, `yearly`,
 
 - `vault_dir` defaults to `vim.fn.getcwd()` at setup time (evaluated lazily
   inside `setup()` via `config.lua`, not at module load).
-- Agenda sections: OVERDUE / TODAY / UPCOMING (configurable window). Only tasks
-  with due dates appear. Done tasks stay in their due-date section
-  (open/waiting first, cancelled next, done last within each section).
+- Agenda sections: OVERDUE / TODAY / UPCOMING (configurable window). Only
+  active tasks (open/waiting/in-progress) with due dates appear - done and
+  cancelled tasks never show in the agenda.
 - Toggling a recurring task done inserts the next occurrence as a new line
-  immediately after the completed task in the source file.
+  immediately before the completed task in the source file.
 - Source file writes go through the buffer API if the file is already loaded in
   a buffer; otherwise direct `readfile`/`writefile`.
 - which-key integration supports both v2 (`wk.register`) and v3 (`wk.add`).

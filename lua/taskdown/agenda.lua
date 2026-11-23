@@ -30,8 +30,6 @@ local function setup_highlights()
   vim.api.nvim_set_hl(0, "TaskdownUpcoming", { fg = "#89b4fa" })
   vim.api.nvim_set_hl(0, "TaskdownWaiting",    { fg = "#f9e2af" })
   vim.api.nvim_set_hl(0, "TaskdownInProgress", { fg = "#89dceb" })
-  vim.api.nvim_set_hl(0, "TaskdownCancelled",  { fg = "#6c7086", strikethrough = true })
-  vim.api.nvim_set_hl(0, "TaskdownDone",       { fg = "#585b70", strikethrough = true })
   vim.api.nvim_set_hl(0, "TaskdownFileRef",  { fg = "#45475a" })
   vim.api.nvim_set_hl(0, "TaskdownSection",  { fg = "#cba6f7", bold = true })
   vim.api.nvim_set_hl(0, "TaskdownHeader",   { fg = "#cdd6f4", bold = true })
@@ -59,7 +57,9 @@ local function categorize(tasks)
   local overdue, todays, upcoming = {}, {}, {}
 
   for _, t in ipairs(tasks) do
-    if not t.due then
+    -- only active tasks: done/cancelled never show in the agenda
+    if t.done or t.cancelled then
+    elseif not t.due then
       -- no due date: omit from agenda
     elseif t.due < today then
       table.insert(overdue, t)
@@ -71,17 +71,9 @@ local function categorize(tasks)
     -- beyond cutoff: omit
   end
 
-  -- Within each section: active (open/waiting/in-progress) first,
-  -- then cancelled, then done; stable by due date within each group
+  -- Within each section: stable by due date
   local function sort_section(s)
-    local function rank(t)
-      if t.done      then return 3 end
-      if t.cancelled then return 2 end
-      return 1
-    end
     table.sort(s, function(a, b)
-      local ra, rb = rank(a), rank(b)
-      if ra ~= rb then return ra < rb end
       return a.due < b.due
     end)
   end
@@ -113,13 +105,11 @@ local function render(tasks)
   end
 
   local function task_line(task)
-    local bullet = task.done and "✓"
-      or (task.cancelled   and "-")
-      or (task.in_progress and "/")
+    local bullet = (task.in_progress and "/")
       or (task.waiting     and "~")
       or "○"
     local ref = rel_path(task.file) .. ":" .. task.lnum
-    local date_part = (not task.done and task.due and task.due ~= recurrence.today())
+    local date_part = (task.due and task.due ~= recurrence.today())
       and fmt_date(task.due) or ""
 
     -- Build line: "  ○ <text>   <date>   <ref>"
@@ -140,11 +130,7 @@ local function render(tasks)
     local line = "  " .. bullet .. " " .. middle
 
     local hl
-    if task.done then
-      hl = "TaskdownDone"
-    elseif task.cancelled then
-      hl = "TaskdownCancelled"
-    elseif task.in_progress then
+    if task.in_progress then
       hl = "TaskdownInProgress"
     elseif task.waiting then
       hl = "TaskdownWaiting"
