@@ -89,6 +89,16 @@ local function render(tasks)
   local win = state.win
   local win_width = vim.api.nvim_win_get_width(win) - 2
 
+  -- Fixed due-date column: widest file ref across this view
+  local max_ref = 0
+  for _, t in ipairs(tasks) do
+    local r = rel_path(t.file) .. ":" .. t.lnum
+    if #r > max_ref then max_ref = #r end
+  end
+  local DATE_W = 6 -- fmt_date always yields 6 chars ("Mon DD")
+  local text_w = win_width - 4 - 1 - DATE_W - 2 - max_ref
+  if text_w < 12 then text_w = 12 end
+
   local lines = {}
   local line_tasks = {}
   local hls = {} -- { lnum0, col_s, col_e, hl }
@@ -109,25 +119,17 @@ local function render(tasks)
       or (task.waiting     and "~")
       or "○"
     local ref = rel_path(task.file) .. ":" .. task.lnum
+
+    local text = task.text:gsub("%[(.-)%]%([^%)]*%)", "%1")
+    local tlen = vim.fn.strcharlen(text)
+    if tlen > text_w then text = vim.fn.strpart(text, 0, text_w - 1) .. "…" end
+
     local date_part = (task.due and task.due ~= recurrence.today())
       and fmt_date(task.due) or ""
-
-    -- Build line: "  ○ <text>   <date>   <ref>"
-    local fixed = 2 + #bullet + 1 + (date_part ~= "" and #date_part + 2 or 0) + #ref + 2
-    local max_text = win_width - fixed
-    local text = task.text
-    if #text > max_text then text = text:sub(1, max_text - 1) .. "…" end
-
-    local middle
-    if date_part ~= "" then
-      local gap = win_width - 2 - #bullet - 1 - #text - #date_part - #ref - 2
-      middle = text .. string.rep(" ", math.max(1, gap)) .. date_part .. "  " .. ref
-    else
-      local gap = win_width - 2 - #bullet - 1 - #text - #ref
-      middle = text .. string.rep(" ", math.max(1, gap)) .. ref
-    end
-
-    local line = "  " .. bullet .. " " .. middle
+    local date_col = date_part .. string.rep(" ", math.max(0, DATE_W - #date_part))
+    local line = "  " .. bullet .. " " .. text
+      .. string.rep(" ", (text_w - vim.fn.strcharlen(text)) + 1)
+      .. date_col .. "  " .. ref
 
     local hl
     if task.in_progress then
@@ -292,7 +294,7 @@ local function toggle_task(task)
     -- If recurring, insert next occurrence above the completed task
     local insert_before = nil
     if task.recur then
-      local next_due = recurrence.next_date(task.due, task.recur)
+      local next_due = recurrence.next_occurrence(task.due, today, task.recur, config.options.advance_from_done)
       if next_due then
         insert_before = task.indent .. "- [ ] " .. task.text
           .. " @due(" .. next_due .. ")"
