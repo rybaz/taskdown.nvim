@@ -88,6 +88,14 @@ function M.today()
   return os.date("%Y-%m-%d")
 end
 
+-- Next occurrence for a task being completed now.
+-- from_done=true anchors on the completion date (done_str);
+-- from_done=false anchors on the task's due date (existing behavior).
+function M.next_occurrence(due_str, done_str, recur_pattern, from_done)
+  local anchor = from_done and (done_str or M.today()) or due_str
+  return M.next_date(anchor, recur_pattern)
+end
+
 -- Return "YYYY-MM-DD" for today + n days
 function M.today_plus(n)
   return add_days(M.today(), n)

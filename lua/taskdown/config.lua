@@ -3,6 +3,7 @@ local M = {}
 M.defaults = {
   vault_dir = vim.fn.getcwd(),
   agenda_days_ahead = 14,
+  advance_from_done = false,
   keymaps = {
     prefix = "<leader>t",
     agenda = "a",
