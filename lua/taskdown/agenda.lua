@@ -120,7 +120,7 @@ local function render(tasks)
       or "○"
     local ref = rel_path(task.file) .. ":" .. task.lnum
 
-    local text = task.text:gsub("%[(.-)%]%([^%)]*%)", "%1")
+    local text = task.text:gsub("{[^}]-}%[([^%]]-)%]", "%1")
     local tlen = vim.fn.strcharlen(text)
     if tlen > text_w then text = vim.fn.strpart(text, 0, text_w - 1) .. "…" end
 
@@ -216,37 +216,29 @@ local function write_to_source(task, new_raw, insert_before)
   end
 end
 
+-- Rewrite the state marker of a raw task line, leaving everything else intact.
+-- The marker is the first "(x)"-style group on the line, right after the
+-- list/heading prefix, so replacing the leftmost match is always safe.
+local function set_marker(raw, marker)
+  return (raw:gsub("%(.%)", "(" .. marker .. ")", 1))
+end
+
 local function toggle_waiting(task)
   if task.done then return end
-  local new_raw
-  if task.waiting then
-    new_raw = task.raw:gsub("%[w%]", "[ ]", 1)
-  else
-    new_raw = task.raw:gsub("%[ %]", "[w]", 1)
-  end
-  write_to_source(task, new_raw)
+  local marker = task.waiting and " " or "="
+  write_to_source(task, set_marker(task.raw, marker))
 end
 
 local function toggle_in_progress(task)
   if task.done then return end
-  local new_raw
-  if task.in_progress then
-    new_raw = task.raw:gsub("%[/%]", "[ ]", 1)
-  else
-    new_raw = task.raw:gsub("%[[ w%-]%]", "[/]", 1)
-  end
-  write_to_source(task, new_raw)
+  local marker = task.in_progress and " " or "+"
+  write_to_source(task, set_marker(task.raw, marker))
 end
 
 local function toggle_cancelled(task)
   if task.done then return end
-  local new_raw
-  if task.cancelled then
-    new_raw = task.raw:gsub("%[%-%]", "[ ]", 1)
-  else
-    new_raw = task.raw:gsub("%[[ w/]%]", "[-]", 1)
-  end
-  write_to_source(task, new_raw)
+  local marker = task.cancelled and " " or "-"
+  write_to_source(task, set_marker(task.raw, marker))
 end
 
 local function set_due(task)
@@ -278,15 +270,14 @@ end
 
 local function toggle_task(task)
   if task.done then
-    -- Mark undone: restore [ ], remove @done
-    local new_raw = task.raw
-      :gsub("%[x%]", "[ ]", 1)
+    -- Mark undone: restore ( ), remove @done
+    local new_raw = set_marker(task.raw, " ")
       :gsub("%s*@done%([^%)]*%)", "")
     write_to_source(task, new_raw)
   else
-    -- Mark done: set [x], add @done (handles all active states)
+    -- Mark done: set (x), add @done (handles all active states)
     local today = recurrence.today()
-    local new_raw = task.raw:gsub("%[[ w/%-]%]", "[x]", 1)
+    local new_raw = set_marker(task.raw, "x")
     if not new_raw:match("@done%(") then
       new_raw = new_raw .. " @done(" .. today .. ")"
     end
@@ -296,7 +287,7 @@ local function toggle_task(task)
     if task.recur then
       local next_due = recurrence.next_occurrence(task.due, today, task.recur, config.options.advance_from_done)
       if next_due then
-        insert_before = task.indent .. "- [ ] " .. task.text
+        insert_before = task.indent .. task.prefix .. " ( ) " .. task.text
           .. " @due(" .. next_due .. ")"
           .. " @recur(" .. task.recur .. ")"
       end

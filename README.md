@@ -1,22 +1,24 @@
 # taskdown.nvim
 
-A task management plugin for Neovim. Tasks live as standard markdown checkboxes
-inside any prose — no special file formats, no GUI lock-in.
+A task management plugin for Neovim. Tasks live as neorg status markers on
+list items and headings inside any prose — no special file formats, no GUI lock-in.
 
 ## Task syntax
 
-```markdown
-- [ ] Task text @due(YYYY-MM-DD) @recur(pattern)
-- [x] Completed task @due(YYYY-MM-DD) @done(YYYY-MM-DD)
-- [w] Waiting task @due(YYYY-MM-DD)
-- [/] In-progress task @due(YYYY-MM-DD)
-- [-] Cancelled task @due(YYYY-MM-DD)
+```norg
+- ( ) Task text @due(YYYY-MM-DD) @recur(pattern)
+- (x) Completed task @due(YYYY-MM-DD) @done(YYYY-MM-DD)
+- (=) Waiting task @due(YYYY-MM-DD)
+- (+) In-progress task @due(YYYY-MM-DD)
+- (-) Cancelled task @due(YYYY-MM-DD)
 ```
 
-Tasks can appear anywhere in a markdown file, mixed with regular writing. The
-only requirement is the standard `- [ ]` checkbox prefix.
+Tasks can appear anywhere in a neorg file, mixed with regular writing — as
+list items (`- ( ) text`) or headings (`* (x) text`). The status marker goes
+directly after the list/heading prefix.
 
-Checkbox states: `[ ]` open, `[x]` done, `[w]` waiting, `[/]` in-progress, `[-]` cancelled.
+States: `( )` open, `(x)` done, `(=)` waiting, `(+)` in-progress,
+`(-)`/`(_)` cancelled; `(?)` and `(!)` are treated as open.
 
 ### Recurrence patterns
 
@@ -60,7 +62,7 @@ All options and their defaults:
 
 ```lua
 require("taskdown").setup({
-  -- Directory to scan for markdown files (recursive).
+  -- Directory to scan for neorg files (recursive).
   vault_dir = vim.fn.getcwd(),
 
   -- How many days ahead to show in the UPCOMING section.
@@ -93,7 +95,7 @@ require("taskdown").setup({
 
 ## Agenda
 
-The agenda scans `vault_dir` recursively for all `.md` files and groups tasks
+The agenda scans `vault_dir` recursively for all `.norg` files and groups tasks
 into sections:
 
 - **OVERDUE** — tasks with a due date in the past

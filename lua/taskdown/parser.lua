@@ -3,16 +3,19 @@ local M = {}
 local config = require("taskdown.config")
 
 -- Parse a single line into a task object, or return nil if not a task line.
--- Task format: [indent]- [ ] text @due(YYYY-MM-DD) @recur(pattern) @done(YYYY-MM-DD)
--- Checkbox states: [ ] open, [x] done, [w] waiting, [/] in-progress, [-] cancelled
+-- Task format: [indent]<prefix> (<marker>) text @due(YYYY-MM-DD) @recur(pattern) @done(YYYY-MM-DD)
+-- <prefix> is a list/heading run ("- ", "-- ", "* ", ...). Markers:
+-- ( ) open, (x) done, (-)/(_) cancelled, (=) waiting, (+) in-progress;
+-- (?) and (!) are treated as open.
 local function parse_line(line, file, lnum)
-  local indent, state, rest = line:match("^(%s*)%- %[([xw/ %-])%] (.+)$")
+  local indent, prefix, state, rest =
+    line:match("^(%s*)([%*%-]+)%s*%(([ x?!+=_%-])%)%s+(.+)$")
   if not indent then return nil end
 
   local done        = state == "x"
-  local waiting     = state == "w"
-  local in_progress = state == "/"
-  local cancelled   = state == "-"
+  local waiting     = state == "="
+  local in_progress = state == "+"
+  local cancelled   = state == "-" or state == "_"
   local due = rest:match("@due%((%d%d%d%d%-%d%d%-%d%d)%)")
   local recur = rest:match("@recur%(([^%)]+)%)")
   local done_date = rest:match("@done%((%d%d%d%d%-%d%d%-%d%d)%)")
@@ -38,6 +41,7 @@ local function parse_line(line, file, lnum)
     lnum = lnum,
     raw = line,
     indent = indent,
+    prefix = prefix,
   }
 end
 
@@ -64,7 +68,7 @@ end
 
 function M.get_all_tasks()
   local dir = config.options.vault_dir
-  local files = vim.fn.globpath(dir, "**/*.md", false, true)
+  local files = vim.fn.globpath(dir, "**/*.norg", false, true)
   local all_tasks = {}
   for _, file in ipairs(files) do
     for _, task in ipairs(M.parse_file(file)) do
@@ -76,12 +80,12 @@ end
 
 -- Build the canonical raw line for a task object
 function M.build_line(task)
-  local state = task.done and "x"
-    or (task.waiting and "w")
-    or (task.in_progress and "/")
+  local marker = task.done and "x"
+    or (task.waiting and "=")
+    or (task.in_progress and "+")
     or (task.cancelled and "-")
     or " "
-  local line = task.indent .. "- [" .. state .. "] " .. task.text
+  local line = task.indent .. task.prefix .. " (" .. marker .. ") " .. task.text
   if task.due then line = line .. " @due(" .. task.due .. ")" end
   if task.recur then line = line .. " @recur(" .. task.recur .. ")" end
   if task.done_date then line = line .. " @done(" .. task.done_date .. ")" end

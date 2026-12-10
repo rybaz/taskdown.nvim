@@ -2,9 +2,10 @@
 
 ## What this is
 
-A Neovim task management plugin written in Lua. Goals: markdown-native task
+A Neovim task management plugin written in Lua. Goals: neorg-native task
 syntax, agenda view aggregating tasks across a directory, recurrence support.
-No org-mode, no special file format.
+Tasks are norg list items or headings carrying a status marker — no special
+file format.
 
 ## File structure
 
@@ -18,21 +19,23 @@ lua/taskdown/
   calendar.lua    -- date picker floating window; M.open({ callback, default })
   telescope.lua   -- telescope picker (gracefully no-ops if telescope absent)
 plugin/taskdown.lua    -- load guard only; no auto-setup
-test/                  -- sample .md files for manual testing
+test/                  -- sample .norg files for manual testing
 README.md
 ```
 
 ## Task syntax
 
-```markdown
-- [ ] Task text @due(YYYY-MM-DD) @recur(pattern)
-- [x] Completed task @due(YYYY-MM-DD) @recur(pattern) @done(YYYY-MM-DD)
-- [w] Waiting task @due(YYYY-MM-DD)
-- [/] In-progress task @due(YYYY-MM-DD)
-- [-] Cancelled task @due(YYYY-MM-DD)
+```norg
+- ( ) Task text @due(YYYY-MM-DD) @recur(pattern)
+- (x) Completed task @due(YYYY-MM-DD) @recur(pattern) @done(YYYY-MM-DD)
+- (=) Waiting task @due(YYYY-MM-DD)
+- (+) In-progress task @due(YYYY-MM-DD)
+- (-) Cancelled task @due(YYYY-MM-DD)
 ```
 
-Checkbox states: `[ ]` open, `[x]` done, `[w]` waiting, `[/]` in-progress, `[-]` cancelled.
+States: `( )` open, `(x)` done, `(=)` waiting, `(+)` in-progress,
+`(-)`/`(_)` cancelled; `(?)` and `(!)` are treated as open. Tasks may be
+list items (`- `, `-- `, ...) or headings (`* `, `** `, ...).
 
 Recurrence patterns: `daily`, `weekly`, `monthly`, `yearly`,
 `every N days/weeks/months/years`.
@@ -58,9 +61,9 @@ Recurrence patterns: `daily`, `weekly`, `monthly`, `yearly`,
 | Key     | Action                                        |
 |---------|-----------------------------------------------|
 | `x`     | Toggle done/undone (recurring: inserts next)  |
-| `w`     | Toggle waiting `[w]`                          |
-| `i`     | Toggle in-progress `[/]`                      |
-| `-`     | Toggle cancelled `[-]`                        |
+| `w`     | Toggle waiting `(=)`                          |
+| `i`     | Toggle in-progress `(+)`                      |
+| `-`     | Toggle cancelled `(-)`                        |
 | `e`     | Edit task text via `vim.ui.input` (pre-filled)|
 | `d`     | Set due date via calendar picker              |
 | `<CR>`  | Jump to task in source file, close agenda     |
@@ -90,8 +93,9 @@ require("taskdown").setup({
 ## Dotfiles install location
 
 `~/ryan/dotfiles/.config/nvim/lua/plugins/init.lua` — lazy.nvim plugin list.
-Sourced from `rybaz/taskdown.nvim` on GitHub. The `vault_dir` currently points
-at the `test/` subdirectory for development.
+Temporarily installed from the local `norg-port` worktree via
+`dir = ...` (until the port is pushed upstream and re-pinned).
+`vault_dir` points at the neorg vault (`~/ryan/neorg`).
 
 ## Known limitations / not yet implemented
 

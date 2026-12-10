@@ -26,7 +26,7 @@ function M.setup(opts)
             if date_str then
               vim.schedule(function()
                 vim.ui.input({ prompt = "Recur (blank to skip): " }, function(recur_str)
-                  local line = "- [ ] " .. text .. " @due(" .. date_str .. ")"
+                  local line = "- ( ) " .. text .. " @due(" .. date_str .. ")"
                   if recur_str and recur_str ~= "" then
                     local r = require("taskdown.recurrence")
                     if r.parse_recur(recur_str) then
@@ -37,7 +37,7 @@ function M.setup(opts)
                 end)
               end)
             else
-              local line = "- [ ] " .. text
+              local line = "- ( ) " .. text
               vim.api.nvim_buf_set_lines(target, row, row, false, { line })
             end
           end,
