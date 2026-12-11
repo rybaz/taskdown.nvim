@@ -93,8 +93,8 @@ require("taskdown").setup({
 ## Dotfiles install location
 
 `~/ryan/dotfiles/.config/nvim/lua/plugins/init.lua` — lazy.nvim plugin list.
-Temporarily installed from the local `norg-port` worktree via
-`dir = ...` (until the port is pushed upstream and re-pinned).
+Sourced from `rybaz/taskdown.nvim` on GitHub — the norg port landed 2026-12-10
+and the temporary `dir = ...` worktree pin was dropped the same day.
 `vault_dir` points at the neorg vault (`~/ryan/neorg`).
 
 ## Known limitations / not yet implemented
