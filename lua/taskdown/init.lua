@@ -43,6 +43,9 @@ function M.setup(opts)
                     local r = require("taskdown.recurrence")
                     if r.parse_recur(recur_str) then
                       line = line .. " @recur(" .. recur_str .. ")"
+                    else
+                      vim.notify("taskdown: unknown recur pattern '" .. recur_str
+                        .. "'; task created without recurrence", vim.log.levels.WARN)
                     end
                   end
                   vim.api.nvim_buf_set_lines(target, row, row, false, { line })
