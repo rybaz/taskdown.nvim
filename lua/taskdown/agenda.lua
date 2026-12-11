@@ -37,10 +37,11 @@ local function setup_highlights()
   vim.api.nvim_set_hl(0, "TaskdownHint",     { fg = "#585b70" })
 end
 
--- Relative path from vault_dir
+-- Relative path from vault_dir, without the .norg extension
 local function rel_path(file)
   local vault = config.options.vault_dir
-  return file:gsub("^" .. vim.pesc(vault) .. "/", "")
+  local rel = file:gsub("^" .. vim.pesc(vault) .. "/", "")
+  return rel:gsub("%.norg$", "")
 end
 
 -- Format "YYYY-MM-DD" as "Mar 09"
@@ -92,7 +93,7 @@ local function render(tasks)
   -- Fixed due-date column: widest file ref across this view
   local max_ref = 0
   for _, t in ipairs(tasks) do
-    local r = rel_path(t.file) .. ":" .. t.lnum
+    local r = rel_path(t.file)
     if #r > max_ref then max_ref = #r end
   end
   local DATE_W = 6 -- fmt_date always yields 6 chars ("Mon DD")
@@ -118,7 +119,7 @@ local function render(tasks)
     local bullet = (task.in_progress and "/")
       or (task.waiting     and "~")
       or "○"
-    local ref = rel_path(task.file) .. ":" .. task.lnum
+    local ref = rel_path(task.file)
 
     local text = task.text:gsub("{[^}]-}%[([^%]]-)%]", "%1")
     local tlen = vim.fn.strcharlen(text)

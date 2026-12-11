@@ -51,8 +51,8 @@ function M.find_tasks()
 
   local function make_display(entry)
     local task = entry.value
-    local ref = task.file:gsub("^" .. vim.pesc(config.options.vault_dir) .. "/", "")
-      .. ":" .. task.lnum
+    local rel = task.file:gsub("^" .. vim.pesc(config.options.vault_dir) .. "/", "")
+    local ref = rel:gsub("%.norg$", "")
     local due_str = task.due or ""
     local hl = hl_for(task)
     return displayer({
