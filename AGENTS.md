@@ -103,3 +103,6 @@ and the temporary `dir = ...` worktree pin was dropped the same day.
 - No tag filtering in the agenda
 - Agenda does not auto-refresh when source files change on disk
 - No project/phase view (planned: `:TaskProject` command, section tracking in parser)
+- Ref column shows the vault-relative path without the `.norg` extension;
+  frontmatter `title:` labels were built, reviewed, and deferred by the
+  operator (2026-12-11) — revisit only if the bare paths become annoying
