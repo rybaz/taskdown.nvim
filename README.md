@@ -106,6 +106,10 @@ Only active tasks with due dates appear (done and cancelled tasks never show
 in the agenda). Tasks beyond the upcoming window are omitted. Within each
 section, tasks sort by due date.
 
+The agenda also refreshes automatically when `.norg` files in `vault_dir` are
+written to disk (for example, edited and saved in another window). The refresh
+is debounced, and the cursor stays on the same task across the re-render.
+
 ### Agenda keybindings
 
 | Key     | Action                              |

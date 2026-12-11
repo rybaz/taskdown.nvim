@@ -11,7 +11,7 @@ file format.
 
 ```
 lua/taskdown/
-  init.lua        -- setup(), user commands (:TaskAgenda/:TaskFind/:TaskNew), keymaps
+  init.lua        -- setup(), user commands (:TaskAgenda/:TaskFind/:TaskNew), keymaps, refresh autocmd
   config.lua      -- default options; merged with user opts in setup()
   parser.lua      -- parse_file(), get_all_tasks(), build_line()
   recurrence.lua  -- parse_recur(), next_date(), today(), today_plus()
@@ -51,6 +51,10 @@ Recurrence patterns: `daily`, `weekly`, `monthly`, `yearly`,
   immediately before the completed task in the source file.
 - Source file writes go through the buffer API if the file is already loaded in
   a buffer; otherwise direct `readfile`/`writefile`.
+- Agenda auto-refresh: a `BufWritePost` autocmd on `vault_dir/*.norg`
+  (in nvim autocmd patterns `*` crosses `/`, so any depth matches) schedules
+  a debounced (150 ms) re-render, preserving the cursor task by file+line,
+  then file+text; falls back to the first task line.
 - which-key integration supports both v2 (`wk.register`) and v3 (`wk.add`).
 - Lazy.nvim spec must include `cmd = { "TaskAgenda", "TaskFind", "TaskNew" }`
   (or `lazy = false`) — without a trigger the plugin never loads and commands
@@ -101,7 +105,6 @@ and the temporary `dir = ...` worktree pin was dropped the same day.
 
 - No priority support (`@priority(...)`), should be numeric starting at 0
 - No tag filtering in the agenda
-- Agenda does not auto-refresh when source files change on disk
 - No project/phase view (planned: `:TaskProject` command, section tracking in parser)
 - Ref column shows the vault-relative path without the `.norg` extension;
   frontmatter `title:` labels were built, reviewed, and deferred by the

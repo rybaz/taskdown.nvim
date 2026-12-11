@@ -4,6 +4,18 @@ function M.setup(opts)
   local config = require("taskdown.config")
   config.setup(opts)
 
+  -- Auto-refresh an open agenda when vault .norg files are written
+  vim.api.nvim_create_augroup("taskdown", { clear = true })
+  vim.api.nvim_create_autocmd("BufWritePost", {
+    group = "taskdown",
+    -- NB: in autocmd patterns '*' crosses '/', so this matches .norg at any depth
+    pattern = config.options.vault_dir .. "/*.norg",
+    callback = function()
+      require("taskdown.agenda").schedule_refresh()
+    end,
+    desc = "taskdown: refresh open agenda after vault writes",
+  })
+
   -- User commands
   vim.api.nvim_create_user_command("TaskAgenda", function()
     require("taskdown.agenda").open()

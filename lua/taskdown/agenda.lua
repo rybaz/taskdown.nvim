@@ -304,6 +304,43 @@ function M.refresh()
   render(parser.get_all_tasks())
 end
 
+-- Re-render keeping the cursor on the same task when possible:
+-- match by file+line, then file+text; fall back to the first task line.
+function M.refresh_preserving()
+  if not is_valid() then return end
+  local win = state.win
+  local cur = state.line_tasks[vim.api.nvim_win_get_cursor(win)[1]]
+
+  render(parser.get_all_tasks())
+
+  local target = nil
+  if cur then
+    for l, t in pairs(state.line_tasks) do
+      if t.file == cur.file and t.lnum == cur.lnum then target = l break end
+    end
+    if not target then
+      for l, t in pairs(state.line_tasks) do
+        if t.file == cur.file and t.text == cur.text then target = l break end
+      end
+    end
+  end
+  if not target then target = 4 end
+  vim.api.nvim_win_set_cursor(win, {
+    math.min(target, vim.api.nvim_buf_line_count(state.buf)), 0,
+  })
+end
+
+-- Debounced refresh, used by the BufWritePost autocmd registered in setup()
+local refresh_timer = nil
+function M.schedule_refresh()
+  if not is_valid() then return end
+  if refresh_timer then refresh_timer:stop() end
+  refresh_timer = vim.fn.timer_start(150, function()
+    refresh_timer = nil
+    M.refresh_preserving()
+  end)
+end
+
 local function setup_keymaps()
   local buf = state.buf
   local map = function(lhs, fn, desc)
