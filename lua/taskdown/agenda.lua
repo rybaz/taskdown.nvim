@@ -90,11 +90,14 @@ local function render(tasks)
   local win = state.win
   local win_width = vim.api.nvim_win_get_width(win) - 2
 
-  -- Fixed due-date column: widest file ref across this view
+  -- Size the ref column by the tasks actually shown, not the whole vault
+  local overdue, todays, upcoming = categorize(tasks)
   local max_ref = 0
-  for _, t in ipairs(tasks) do
-    local r = rel_path(t.file)
-    if #r > max_ref then max_ref = #r end
+  for _, group in ipairs({ overdue, todays, upcoming }) do
+    for _, t in ipairs(group) do
+      local r = rel_path(t.file)
+      if #r > max_ref then max_ref = #r end
+    end
   end
   local DATE_W = 6 -- fmt_date always yields 6 chars ("Mon DD")
   local text_w = win_width - 4 - 1 - DATE_W - 2 - max_ref
@@ -161,8 +164,6 @@ local function render(tasks)
   push(" taskdown" .. string.rep(" ", gap) .. hint, "TaskdownHeader")
   push(" " .. config.options.vault_dir, "TaskdownHint")
   separator()
-
-  local overdue, todays, upcoming = categorize(tasks)
 
   -- Overdue
   if #overdue > 0 then
